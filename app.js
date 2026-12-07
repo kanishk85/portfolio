@@ -153,8 +153,6 @@ projects.forEach((project, index) => {
   card.append(visual, body);
   document.querySelector('#project-list').append(card);
 });
-const theme=document.querySelector('#theme');try{if(localStorage.getItem('theme')==='light')document.documentElement.dataset.theme='light';}catch{}theme.addEventListener('click',()=>{const light=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=light?'light':'dark';try{localStorage.setItem('theme',light?'light':'dark');}catch{}});
-
 function prepareGlassRefraction() {
   // CSS accepts this syntax in engines that do not render backdrop displacement.
   const chromium = navigator.userAgentData?.brands.some(({ brand }) => brand === 'Chromium')
@@ -228,22 +226,105 @@ glassCards.forEach(card => {
   });
 });
 
+const reducedScrollMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function addScrollParticles() {
+  const root = document.documentElement;
+  const canvas = node('canvas', 'scroll-particles');
+  const context = canvas.getContext('2d');
+  if (!context) return;
+  canvas.setAttribute('aria-hidden', 'true');
+  document.body.prepend(canvas);
+
+  const particleCount = 200;
+  const particles = Array.from({ length: particleCount }, (_, index) => ({
+    angle: index * Math.PI * (3 - Math.sqrt(5)),
+    radius: Math.sqrt((index + 0.5) / particleCount),
+    size: index % 9 === 0 ? 2.8 : 1.5
+  }));
+  let width, height, ink, progress, target;
+  let frame = null;
+
+  function render() {
+    frame = null;
+    progress += (target - progress) * 0.13;
+    const settled = Math.abs(target - progress) < 0.001;
+    if (settled) progress = target;
+
+    context.clearRect(0, 0, width, height);
+    context.fillStyle = ink;
+    const compact = width < 760;
+    const spread = Math.min(width * 0.47, height * 0.72);
+    const centerX = width * (0.78 - 0.51 * Math.sin(progress * Math.PI));
+    const centerY = height * (0.53 + 0.16 * Math.sin(progress * 2 * Math.PI));
+    const morph = Math.sin(progress * Math.PI) ** 2;
+
+    for (const { angle, radius, size } of particles) {
+      const rotation = angle + progress * 2.4 + radius * (1.7 + morph * 2.8);
+      const wave = 0.73 + 0.27 * Math.cos(angle * 3 + progress * Math.PI);
+      const distance = radius * spread * (1 + (wave - 1) * morph);
+      const x = centerX + Math.cos(rotation) * distance;
+      const y = centerY + Math.sin(rotation) * distance * (0.58 + morph * 0.2);
+
+      context.globalAlpha = (compact ? 0.48 : 0.7) * (1 - 0.35 * radius);
+      context.beginPath();
+      context.arc(x, y, size, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    if (!settled) frame = requestAnimationFrame(render);
+  }
+
+  function updateScroll() {
+    if (reducedScrollMotion.matches) return;
+    const distance = Math.max(1, root.scrollHeight - root.clientHeight);
+    target = Math.min(1, Math.max(0, window.scrollY / distance));
+    progress ??= target;
+    if (frame === null) frame = requestAnimationFrame(render);
+  }
+
+  function resizeParticles() {
+    width = canvas.clientWidth;
+    height = canvas.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+    canvas.width = Math.round(width * ratio);
+    canvas.height = Math.round(height * ratio);
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ink = getComputedStyle(root).getPropertyValue('--particle-ink').trim();
+    updateScroll();
+  }
+
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.addEventListener('resize', resizeParticles);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(updateScroll).observe(document.querySelector('main'));
+  }
+  reducedScrollMotion.addEventListener('change', () => {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    progress = undefined;
+    if (!reducedScrollMotion.matches) resizeParticles();
+  });
+  resizeParticles();
+}
+
+addScrollParticles();
+
 if ('IntersectionObserver' in window && 'animate' in Element.prototype) {
-  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const reveal = new IntersectionObserver((entries, observer) => {
     for (const entry of entries) {
       if (!entry.isIntersecting) continue;
       observer.unobserve(entry.target);
-      if (reducedMotion.matches) continue;
+      if (reducedScrollMotion.matches) continue;
 
       entry.target.animate([
-        { opacity: 0.82, transform: 'translateY(10px)' },
+        { opacity: 0.65, transform: 'translateY(18px)' },
         { opacity: 1, transform: 'translateY(0)' }
-      ], { duration: 360, easing: 'cubic-bezier(.2, .7, .3, 1)' });
+      ], { duration: 600, easing: 'cubic-bezier(.2, .75, .3, 1)' });
     }
   }, { threshold: 0.12 });
 
-  document.querySelectorAll('.project, .timeline article, .education').forEach(card => {
-    reveal.observe(card);
+  document.querySelectorAll('main > section:not(.hero) > h2, .project, .timeline article, .education').forEach(element => {
+    reveal.observe(element);
   });
 }
