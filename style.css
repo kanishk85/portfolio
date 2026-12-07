@@ -554,3 +554,32 @@ header .nav {
 @media (max-width: 410px) {
   header .nav { padding-inline: 13px; }
 }
+
+/* Keep all of the navigation visible when the single row no longer fits. */
+@media (max-width: 560px) {
+  :root { --anchor-offset: 124px; }
+
+  header .nav {
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 8px 13px;
+  }
+
+  header .brand { align-self: flex-start; }
+
+  header .navlinks {
+    margin-left: 0;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  header .navlinks a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 4px;
+  }
+}
