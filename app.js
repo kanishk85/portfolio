@@ -240,10 +240,15 @@ function addScrollParticles() {
   const particles = Array.from({ length: particleCount }, (_, index) => ({
     angle: index * Math.PI * (3 - Math.sqrt(5)),
     radius: Math.sqrt((index + 0.5) / particleCount),
-    size: index % 8 === 0 ? 3.5 : 1.9
+    size: index % 6 === 0 ? 5.2 : 2.8
   }));
   let width, height, ink, progress, target;
   let frame = null;
+
+  function setIntroVisibility() {
+    const introState = document.documentElement.dataset.intro;
+    canvas.style.opacity = !introState || introState === 'revealing' ? '1' : '0';
+  }
 
   function render() {
     frame = null;
@@ -296,6 +301,7 @@ function addScrollParticles() {
 
   window.addEventListener('scroll', updateScroll, { passive: true });
   window.addEventListener('resize', resizeParticles);
+  new MutationObserver(setIntroVisibility).observe(root, { attributes: true, attributeFilter: ['data-intro'] });
   if ('ResizeObserver' in window) {
     new ResizeObserver(updateScroll).observe(document.querySelector('main'));
   }
@@ -306,6 +312,7 @@ function addScrollParticles() {
     if (!reducedScrollMotion.matches) resizeParticles();
   });
   resizeParticles();
+  setIntroVisibility();
 }
 
 addScrollParticles();

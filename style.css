@@ -22,7 +22,7 @@ main {
 .hero {
   grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: clamp(28px, 6vw, 80px);
-  padding-top: clamp(74px, 10vw, 140px);
+  padding-top: clamp(42px, 6vw, 76px);
 }
 
 .hero-title {
@@ -50,6 +50,33 @@ main > section:not(.hero) > h2 {
 
 #contact > .actions {
   margin-top: 0;
+}
+
+.location {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.location svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.experience-location {
+  margin: -4px 0 12px;
+  font-size: 12px;
 }
 
 .hero-caret {
@@ -218,8 +245,8 @@ footer {
   --line: #6486a446;
   --accent: #17618c;
   --soft: #e4f0f9;
-  --glass-fill: #edf7fbd1;
-  --glass-light: #ffffff82;
+  --glass-fill: #edf7fb9c;
+  --glass-light: #ffffff6b;
   --glass-border: #ffffffd9;
   --glass-edge: #fffffff2;
   --glass-highlight: #ffffff97;
@@ -259,15 +286,13 @@ body {
   width: 100%;
   height: 100%;
   pointer-events: none;
+  opacity: 1;
+  transition: opacity 740ms ease;
 }
 
 main,
 footer {
   position: relative;
-}
-
-html[data-intro] .scroll-particles {
-  visibility: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -364,8 +389,8 @@ header .nav {
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   header,
   .glass-card {
-    -webkit-backdrop-filter: blur(32px) saturate(108%);
-    backdrop-filter: blur(32px) saturate(108%);
+    -webkit-backdrop-filter: blur(15px) saturate(112%);
+    backdrop-filter: blur(15px) saturate(112%);
   }
 
   header { background-color: var(--header-glass); }
@@ -375,7 +400,7 @@ header .nav {
 
   .has-glass-refraction header,
   .has-glass-refraction .glass-card {
-    backdrop-filter: blur(30px) saturate(108%) url('#glass-refraction');
+    backdrop-filter: blur(13px) saturate(112%) url('#glass-refraction');
   }
 }
 
