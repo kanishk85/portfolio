@@ -240,7 +240,7 @@ function addScrollParticles() {
   const particles = Array.from({ length: particleCount }, (_, index) => ({
     angle: index * Math.PI * (3 - Math.sqrt(5)),
     radius: Math.sqrt((index + 0.5) / particleCount),
-    size: index % 9 === 0 ? 2.8 : 1.5
+    size: index % 8 === 0 ? 3.5 : 1.9
   }));
   let width, height, ink, progress, target;
   let frame = null;
@@ -266,7 +266,7 @@ function addScrollParticles() {
       const x = centerX + Math.cos(rotation) * distance;
       const y = centerY + Math.sin(rotation) * distance * (0.58 + morph * 0.2);
 
-      context.globalAlpha = (compact ? 0.48 : 0.7) * (1 - 0.35 * radius);
+      context.globalAlpha = (compact ? 0.58 : 0.82) * (1 - 0.3 * radius);
       context.beginPath();
       context.arc(x, y, size, 0, Math.PI * 2);
       context.fill();
