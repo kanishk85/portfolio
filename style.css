@@ -79,6 +79,19 @@ main > section:not(.hero) > h2 {
   font-size: 12px;
 }
 
+.hero .eyebrow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.hero-location {
+  font: 500 12px/1 system-ui, -apple-system, sans-serif;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
 .hero-caret {
   display: inline-block;
   width: .045em;
